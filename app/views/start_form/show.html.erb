@@ -19,7 +19,7 @@
           <div>
             <p class="text-lg font-bold mb-1"><%= @template.name %></p>
             <% if @template.archived_at? %>
-              <p dir="auto" class="text-sm"><%= t('form_has_been_deleted_by_html', name: @template.account.name) %></p>
+              <p dir="auto" class="text-sm"><%= t('form_has_been_archived_by_html', name: @template.account.name) %></p>
             <% else %>
               <p dir="auto" class="text-sm"><%= t('invited_by_html', name: @template.account.name) %></p>
             <% end %>
@@ -64,5 +64,6 @@
     <% end %>
   </div>
 </div>
+<%= render 'start_form/archived_documents' if @submission %>
 <%= render 'shared/attribution', link_path: '/start', account: @template.account %>
 <%= render 'start_form/policy', account: @template.account %>

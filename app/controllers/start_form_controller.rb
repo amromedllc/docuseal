@@ -20,6 +20,16 @@ class StartFormController < ApplicationController
       raise ActionController::RoutingError, I18n.t('not_found')
     end
 
+    if @template.archived_at? && !@template.account.archived_at? &&
+       (@template.shared_link? || (current_user && current_ability.can?(:read, @template)))
+      @submission = @template.submissions.new(account: @template.account)
+      @submission.submitters = @template.submitters.map do |item|
+        Submitter.new(uuid: item['uuid'], account: @template.account)
+      end
+
+      Submissions.preload_with_pages(@submission)
+    end
+
     if @template.shared_link?
       @submitter = @template.submissions.new(account_id: @template.account_id)
                             .submitters.new(account_id: @template.account_id,

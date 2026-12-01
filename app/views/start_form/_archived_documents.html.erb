@@ -1,0 +1,6 @@
+<%= render 'shared/archived_downloads', documents: @submission.schema_documents %>
+<div id="document_view" class="max-w-5xl mx-auto px-2">
+  <%= render 'submissions/document_pages', values: {}, schema: @template.schema,
+             font_scale: 1040.0 / PdfUtils::US_LETTER_W,
+             with_signature_id: false, with_submitter_timezone: false, with_signature_id_reason: false %>
+</div>

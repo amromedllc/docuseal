@@ -1,0 +1,10 @@
+<div class="max-w-md mx-auto px-2 my-4 space-y-2">
+  <% documents.each do |document| %>
+    <%= link_to "#{ActiveStorage::Blob.proxy_url(document.blob, expires_at: 5.minutes.from_now.to_i)}?disposition=attachment",
+                class: 'base-button w-full flex items-center justify-center gap-2',
+                download: document.filename.to_s do %>
+      <%= svg_icon('download', class: 'w-6 h-6 shrink-0') %>
+      <span><%= t('download') %><%= " — #{document.filename}" if documents.size > 1 %></span>
+    <% end %>
+  <% end %>
+</div>

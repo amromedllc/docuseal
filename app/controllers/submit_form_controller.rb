@@ -101,9 +101,26 @@ class SubmitFormController < ApplicationController
   end
 
   def maybe_render_locked_page
-    return render :archived if @submitter.submission.template&.archived_at? ||
-                               @submitter.submission.archived_at? ||
-                               @submitter.account.archived_at?
+    return render :archived if @submitter.account.archived_at?
+
+    if @submitter.submission.template&.archived_at? || @submitter.submission.archived_at?
+      maybe_require_link_2fa
+      return if performed?
+      return render :email_2fa if require_email_2fa?(@submitter)
+
+      @submission = Submissions.preload_with_pages(@submitter.submission)
+
+      last_completed_submitter = @submission.submitters.select(&:completed_at?).max_by(&:completed_at)
+      @archived_downloads =
+        if last_completed_submitter
+          Submissions::EnsureResultGenerated.call(last_completed_submitter)
+          Submitters.select_attachments_for_download(last_completed_submitter)
+        else
+          @submission.schema_documents
+        end
+
+      return render :archived
+    end
     return render :expired if @submitter.submission.expired?
 
     render :declined if @submitter.declined_at?
