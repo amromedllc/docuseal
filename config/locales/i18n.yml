@@ -153,6 +153,7 @@ en: &en
   send_copy_to_email: Send copy to Email
   sending: Sending
   resubmit: Resubmit
+  form_has_been_archived_by_html: 'Form has been archived by <span class="font-semibold">%{name}</span>.'
   form_has_been_deleted_by_html: 'Form has been deleted by <span class="font-semibold">%{name}</span>.'
   or: or
   download_documents: Download documents

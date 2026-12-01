@@ -11,11 +11,22 @@
           </div>
           <div dir="auto">
             <p class="text-lg font-bold mb-1"><%= @submitter.submission.name || @submitter.submission.template.name %></p>
-            <p class="text-sm"><%= t('form_has_been_deleted_by_html', name: @submitter.account.name) %></p>
+            <p class="text-sm"><%= t('form_has_been_archived_by_html', name: @submitter.account.name) %></p>
           </div>
         </div>
       </div>
     </div>
   </div>
 </div>
+
+<% if @submission %>
+  <%= render 'shared/archived_downloads', documents: @archived_downloads %>
+  <% values = @submission.submitters.reduce({}) { |acc, submitter| acc.merge(submitter.values) } %>
+  <div id="document_view" class="max-w-5xl mx-auto px-2">
+    <%= render 'submissions/document_pages', values:,
+               schema: Submissions.filtered_conditions_schema(@submission, values:, include_submitter_uuid: @submitter.uuid),
+               font_scale: 1040.0 / PdfUtils::US_LETTER_W,
+               with_signature_id: false, with_submitter_timezone: false, with_signature_id_reason: false %>
+  </div>
+<% end %>
 <%= render 'shared/attribution', link_path: '/start', account: @submitter.account %>
