@@ -98,7 +98,8 @@
     </div>
     <div id="document_view" class="w-full overflow-y-auto overflow-x-hidden mt-0.5 pt-0.5">
       <div class="pr-3.5 pl-0.5">
-        <%= render 'submissions/document_pages', values:, schema:, font_scale:, with_signature_id:, with_submitter_timezone:, with_signature_id_reason: %>
+        <% attachments_index = ActiveStorage::Attachment.where(record: @submission.submitters, name: :attachments).preload(:blob).index_by(&:uuid) %>
+        <%= render 'submissions/document_pages', values:, schema:, font_scale:, attachments_index:, with_signature_id:, with_submitter_timezone:, with_signature_id_reason: %>
         <%= render 'shared/attribution', account: @submission.account %>
       </div>
     </div>

@@ -1,7 +1,9 @@
 <% fields_index = Templates.build_field_areas_index(@submission.template_fields || @submission.template.fields) %>
 <% submitters_index = @submission.submitters.index_by(&:uuid) %>
 <% submitters_order_index = nil %>
-<% attachments_index = ActiveStorage::Attachment.where(record: @submission.submitters, name: :attachments).preload(:blob).index_by(&:uuid) %>
+<% attachments_index = local_assigns.fetch(:attachments_index) do %>
+  <% ActiveStorage::Attachment.where(record: @submission.submitters, name: :attachments).preload(:blob).index_by(&:uuid) %>
+<% end %>
 <% page_blob_struct = Struct.new(:url, :metadata, keyword_init: true) %>
 <% bg_classes = %w[bg-red-100 bg-sky-100 bg-emerald-100 bg-yellow-100 bg-purple-100 bg-pink-100 bg-cyan-100 bg-orange-100 bg-lime-100 bg-indigo-100] %>
 <% schema.each do |item| %>
