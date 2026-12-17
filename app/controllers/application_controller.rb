@@ -145,6 +145,20 @@ class ApplicationController < ActionController::Base
       policy.connect_src :self
 
       policy.directives['connect-src'] << 'ws:' if Rails.env.development?
+      policy.frame_ancestors :self, 'https://app.progressly.io' if progressly_form_route?
+    end
+  end
+
+  def progressly_form_route?
+    case controller_name
+    when 'submit_form', 'start_form', 'submit_form_draw_signature'
+      true
+    when 'submissions_preview'
+      action_name.in?(%w[show completed])
+    when 'submissions'
+      action_name == 'show'
+    else
+      false
     end
   end
 end

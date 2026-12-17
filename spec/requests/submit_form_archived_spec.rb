@@ -11,6 +11,7 @@ describe 'Archived signing forms' do
     expect(response.body).to include('Form has been archived by', 'id="document_view"')
     expect(response.body).not_to include('Form has been deleted by', '<submission-form')
     expect(response.body).to include('disposition=attachment', 'download=')
+    expect(response.headers['Content-Security-Policy']).to include("frame-ancestors 'self' https://app.progressly.io")
   end
 
   it 'opens a form whose template is archived for viewing' do
