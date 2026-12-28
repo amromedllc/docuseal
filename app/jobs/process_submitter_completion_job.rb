@@ -105,7 +105,8 @@ class ProcessSubmitterCompletionJob
     submission = submitter.submission
     template = submitter.template
 
-    # Only the template author on this account — not created_by_user, not other admins, not BCC.
+    # Only the template author on this account (not created_by_user or other admins).
+    # BCC addresses are only used for the accounts allowed in NotificationSettingsAccess.
     return unless template
 
     user = template.author
@@ -115,16 +116,30 @@ class ProcessSubmitterCompletionJob
     return if submission.preferences['send_email'] == false
     return if template.preferences['completed_notification_email_enabled'] == false
 
-    user_submitter = submission.submitters.find { |s| s.email == user.email }
+    is_sent_to_user = send_completed_email_to_user?(submission, user)
 
-    return unless user.role != 'integration'
-    return if user_submitter && user_submitter.preferences['send_email'] != false
-    return if user.user_configs.find_by(key: UserConfig::RECEIVE_COMPLETED_EMAIL)&.value == false
+    SubmitterMailer.completed_email(submitter, user).deliver_later! if is_sent_to_user
 
-    SubmitterMailer.completed_email(submitter, user).deliver_later!
+    return unless NotificationSettingsAccess.allowed_account?(submitter.account)
+
+    build_bcc_addresses(submission).uniq.each do |to|
+      next if is_sent_to_user && to.casecmp?(user.email)
+
+      SubmitterMailer.completed_email(submitter, user, to:).deliver_later!
+    end
 
     # Disabled: submitters receive a documents copy only via "Send copy via email" on the completion page.
     # maybe_enqueue_copy_emails(submitter)
+  end
+
+  def send_completed_email_to_user?(submission, user)
+    return false if user.role == 'integration'
+
+    user_submitter = submission.submitters.find { |s| s.email == user.email }
+
+    return false if user_submitter && user_submitter.preferences['send_email'] != false
+
+    user.user_configs.find_by(key: UserConfig::RECEIVE_COMPLETED_EMAIL)&.value != false
   end
 
   # def maybe_enqueue_copy_emails(submitter)
